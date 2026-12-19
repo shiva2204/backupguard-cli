@@ -52,7 +52,8 @@ jobs:
         run: |
           import ast
           from pathlib import Path
-          from backupguard import VERSION
+          from runpy import run_path
+          VERSION = run_path("backupguard.py")["VERSION"]
 
           spec = Path("BackupGuard.spec")
           tree = ast.parse(spec.read_text(encoding="utf-8"))
