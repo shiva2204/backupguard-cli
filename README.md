@@ -6,32 +6,43 @@
 
 Check whether a backup matches the files you meant to copy. BackupGuard compares relative paths, byte counts and SHA-256 digests. It flags same-size edits as well as missing and extra files. The Python CLI runs locally using the standard library.
 
+## Try BackupGuard
+
+**Two-minute desktop test** · [Downloads](https://github.com/shiva2204/backupguard-cli/releases/tag/v0.2.0) · [Feedback form](https://github.com/shiva2204/backupguard-cli/issues/new?template=desktop-feedback.yml) · [Command line](#command-line-demo)
+
+Use only the built-in sample. No personal backup is needed. If your device blocks the download or launch, keep its protections enabled and tell us which step stopped you.
+
+1. **Open the app.** Pick your platform below. On Windows, extract the whole folder before launching. On Apple silicon, choose the Mac ZIP ending in **r2**.
+2. **Click Try sample data.** Can you identify which file changed even though its size stayed the same?
+3. **Click Save HTML.** Choose a new filename, open the report in a browser and compare it with the results on screen.
+4. **Tell us what happened.** [Open the public feedback form](https://github.com/shiva2204/backupguard-cli/issues/new?template=desktop-feedback.yml), add a short title, check both dropdowns and describe one thing you noticed. If someone sent you this test and you prefer a private reply, message them directly with your platform, how far you got and one thing you would change. Leave out real files, paths, screenshots and personal details.
+
+| Platform | Download and launch |
+| --- | --- |
+| Windows x64 | [Windows ZIP](https://github.com/shiva2204/backupguard-cli/releases/download/v0.2.0/BackupGuard-Windows-x64.zip) · Keep the internal folder next to **BackupGuard.exe** and open the executable. |
+| Mac with Apple silicon | [macOS arm64 ZIP, revision 2](https://github.com/shiva2204/backupguard-cli/releases/download/v0.2.0/BackupGuard-macOS-arm64-r2.zip) · Extract the ZIP and open **BackupGuard.app**. |
+| Linux, Intel Mac or Python users | [Source ZIP](https://github.com/shiva2204/backupguard-cli/archive/refs/tags/v0.2.0.zip) · Extract it. With Python 3.12+ and Tk, run `python3 desktop.py` or `py -3.12 desktop.py` on Windows. |
+
+The Windows package has no publisher signature. The Mac package is not signed with an Apple Developer ID or notarized. If you use the source option, review it first. Run `python3 -m tkinter` to check for Tk.
+
+<details>
+<summary>Check your sample results</summary>
+
+You should see one missing, one added, one changed and one unchanged file. The order count in `summary.csv` changed from 12 to 13. The byte count stayed at 10.
+
+![BackupGuard sample results with four categories](sample.png)
+
+</details>
+
 ## Desktop app
 
-[Download the latest release](https://github.com/shiva2204/backupguard-cli/releases/latest) · [Give feedback](https://github.com/shiva2204/backupguard-cli/issues/new?title=Desktop+feedback+%E2%80%94+&body=Please+use+fictional+examples.+Do+not+attach+private+paths%2C+reports%2C+manifests+or+credentials.%0A%0AOperating+system+and+CPU%0ABackupGuard+version+and+installation+method%0AWhat+I+tried%0AWhat+I+expected%0AWhat+happened%0AOne+change+that+would+help%0A) · [Command line](#command-line-demo)
-
-![BackupGuard desktop showing a fictional check with one file in each category](sample.png)
-
-| Platform | How to launch |
-| --- | --- |
-| Windows x64 | Extract the entire Windows ZIP. Keep the internal folder next to **BackupGuard.exe** and open the executable. |
-| macOS, Apple silicon | Extract the macOS ZIP and open **BackupGuard.app**. |
-| Linux, Intel Mac or Python users | Extract the source ZIP. Use Python 3.12 or newer with Tk installed. In the extracted folder run `python3 desktop.py` or `py -3.12 desktop.py` on Windows. |
-
-These are portable builds. The Windows build has no publisher signature. The Mac app is not Apple-notarized or signed with a Developer ID. If your system blocks a build, leave its security settings intact and use the Python source option after review. Run `python3 -m tkinter` to check whether Tk is available.
-
-### First check
-
-1. Open the [workspace](workspace.png) and click **Try sample data**. The demo uses only temporary fictional files. It reads none of your selected folders.
-2. Look for one missing, one added, one changed and one unchanged file. The changed file has the same number of bytes in both copies.
-3. Click **Save HTML** or **Save JSON** and choose a new filename. Avoid sensitive paths in public examples.
-4. Select **Compare folders** and browse for separate original and backup folders. Use **Create snapshot** to write a reference manifest for later verification. Select **Verify backup** to check a folder against it, or **Compare snapshots** for an offline comparison.
+[View the workspace](workspace.png). Choose **Compare folders** for separate original and backup folders. **Create snapshot** saves a reference manifest. **Verify backup** checks a folder against one saved manifest. **Compare snapshots** compares two manifests offline.
 
 Keep the selected data still during a check. **Stop** requests cancellation at a checkpoint. A pending filesystem operation may take time to return. The results table lists up to 1,000 differences, and exports contain all differences.
 
 ### Help improve BackupGuard
 
-[Share your experience or report a bug](https://github.com/shiva2204/backupguard-cli/issues/new?title=Desktop+feedback+%E2%80%94+&body=Please+use+fictional+examples.+Do+not+attach+private+paths%2C+reports%2C+manifests+or+credentials.%0A%0AOperating+system+and+CPU%0ABackupGuard+version+and+installation+method%0AWhat+I+tried%0AWhat+I+expected%0AWhat+happened%0AOne+change+that+would+help%0A). Which step was unclear? Could you tell why the sample changed? Include your platform and the app version, and use fictional filenames. Public issues are visible to everyone. No telemetry or automatic feedback is sent.
+[Share your experience or report a bug](https://github.com/shiva2204/backupguard-cli/issues/new?template=desktop-feedback.yml). Which step was unclear? Could you tell why the sample changed? Include your platform and the app version, and use fictional filenames. Public issues are visible to everyone. No telemetry or automatic feedback is sent.
 
 ## Command-line demo
 
