@@ -1,0 +1,51 @@
+name: Desktop feedback
+description: Tell us what happened when you tried BackupGuard, including startup problems.
+title: "[Desktop] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying BackupGuard. This issue will be **public**. Use the built-in sample only. Leave out names, real file paths, private reports and credentials. If your device blocks the app, keep its security settings enabled.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Which version did you try?
+      options:
+        - Windows x64 ZIP
+        - Mac Apple silicon ZIP (r2)
+        - Mac Apple silicon ZIP (original)
+        - Python source on Windows
+        - Python source on macOS
+        - Python source on Linux
+        - Other or unsure
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: How far did you get?
+      options:
+        - Could not download or extract the app
+        - Device security blocked the app
+        - App would not open
+        - App opened but the sample did not finish
+        - Saw the results but something looked wrong
+        - Saw the results and did not try exporting
+        - Tried exporting but could not open the report
+        - Opened the exported report
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: What did you notice?
+      description: Describe one thing that worked, confused you or stopped you. If possible, include the app version and what you expected.
+      placeholder: I clicked ... and saw ...
+    validations:
+      required: true
+  - type: input
+    id: suggestion
+    attributes:
+      label: What would you change first?
+      description: Optional. A short sentence is enough.
