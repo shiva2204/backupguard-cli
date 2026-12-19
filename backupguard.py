@@ -9,7 +9,7 @@ import re
 import stat
 import sys
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 FORMAT = "backupguard/1"
 BLOCK = 1024 * 1024
 CATEGORIES = ("missing", "changed", "added", "unchanged")
@@ -33,7 +33,7 @@ def identity(info):
     return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
 
 
-def file_record(path, before):
+def file_record(path, before, checkpoint=None):
     digest = hashlib.sha256()
     count = 0
     flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
@@ -43,6 +43,8 @@ def file_record(path, before):
         if not stat.S_ISREG(opened.st_mode) or not os.path.samestat(opened, before):
             raise ValueError(f"File replaced during scan: {path}")
         while chunk := stream.read(BLOCK):
+            if checkpoint:
+                checkpoint()
             digest.update(chunk)
             count += len(chunk)
         after = os.fstat(stream.fileno())
@@ -61,22 +63,26 @@ def valid_name(name):
     name.encode("utf-8")
 
 
-def scan(root):
+def scan(root, checkpoint=None):
     records = {}
     pending = [root]
     while pending:
         directory = pending.pop()
+        if checkpoint:
+            checkpoint()
         initial = checked_stat(directory)
         if not stat.S_ISDIR(initial.st_mode):
             raise ValueError(f"Expected a directory: {directory}")
         for path in sorted(directory.iterdir()):
+            if checkpoint:
+                checkpoint()
             info = checked_stat(path)
             if stat.S_ISDIR(info.st_mode):
                 pending.append(path)
             elif stat.S_ISREG(info.st_mode):
                 key = path.relative_to(root).as_posix()
                 valid_name(key)
-                records[key] = file_record(path, info)
+                records[key] = file_record(path, info, checkpoint)
             else:
                 raise ValueError(f"Unsupported special file: {path}")
         if identity(initial) != identity(checked_stat(directory)):
