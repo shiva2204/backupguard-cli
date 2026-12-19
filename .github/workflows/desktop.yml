@@ -1,0 +1,70 @@
+name: Desktop
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - desktop.py
+      - backupguard.py
+      - check_ui.py
+      - .github/workflows/desktop.yml
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install Pillow
+      - run: xvfb-run -a python check_ui.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: desktop-preview
+          path: "*.png"
+          if-no-files-found: error
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m unittest -q
+      - run: python -m pip install pyinstaller==6.22.3
+      - run: python -m PyInstaller --noconfirm --clean --windowed --onedir --name BackupGuard desktop.py
+      - name: Windows startup check and archive
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $app = Start-Process -FilePath 'dist/BackupGuard/BackupGuard.exe' -ArgumentList '--self-test' -Wait -PassThru
+          if ($app.ExitCode -ne 0) { throw 'Desktop self-test failed' }
+          Copy-Item LICENSE dist/BackupGuard/LICENSE.txt
+          Compress-Archive -Path dist/BackupGuard -DestinationPath BackupGuard-Windows-x64.zip
+      - name: Apple silicon startup check and archive
+        if: runner.os == 'macOS'
+        run: |
+          test "$(uname -m)" = arm64
+          dist/BackupGuard.app/Contents/MacOS/BackupGuard --self-test
+          mkdir package
+          cp LICENSE package/LICENSE.txt
+          mv dist/BackupGuard.app package/
+          ditto -c -k --sequesterRsrc package BackupGuard-macOS-arm64.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: BackupGuard-${{ runner.os }}-${{ runner.arch }}.zip
+          path: "BackupGuard-*.zip"
+          archive: false
+          if-no-files-found: error
