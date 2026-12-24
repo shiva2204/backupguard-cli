@@ -9,7 +9,7 @@ import re
 import stat
 import sys
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 FORMAT = "backupguard/1"
 BLOCK = 1024 * 1024
 CATEGORIES = ("missing", "changed", "added", "unchanged")
@@ -27,6 +27,16 @@ def folder(path):
     if not stat.S_ISDIR(checked_stat(path).st_mode):
         raise ValueError(f"Expected a directory: {path}")
     return path.resolve(strict=True)
+
+
+def comparison_folders(first, second):
+    """Only independent directories can demonstrate that a copy exists."""
+    a, b = folder(first), folder(second)
+    if a.samefile(b):
+        raise ValueError("Choose two different folders.")
+    if a in b.parents or b in a.parents:
+        raise ValueError("Choose separate folders. One is inside the other.")
+    return [a, b]
 
 
 def identity(info):
@@ -167,9 +177,12 @@ def html_report(result):
     for item in result["differences"]:
         name = html.escape(json.dumps(item["path"], ensure_ascii=False)[1:-1])
         sizes = [f"{item[k]['bytes']:,}" if item[k] else "—" for k in ("before", "after")]
-        rows.append(f'<tr><td>{item["status"].title()}</td><td><code><bdi>{name}</bdi></code></td>'
+        label = item["status"].title()
+        if item["status"] == "changed" and sizes[0] == sizes[1]:
+            label += '<small>Same size, different SHA-256</small>'
+        rows.append(f'<tr><td>{label}</td><td><code><bdi>{name}</bdi></code></td>'
                     f'<td>{sizes[0]}</td><td>{sizes[1]}</td></tr>')
-    details = "".join(rows) or '<tr><td colspan="4">No differences to display.</td></tr>'
+    details = "".join(rows) or '<tr><td colspan="4" style="text-align:left">No differences to display.</td></tr>'
     return f"""<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
@@ -182,7 +195,10 @@ div{{background:#eef5f7;padding:14px;border-top:3px solid #147e79}}
 strong{{display:block;font-size:2em}}article{{overflow:auto;margin:28px 0}}
 table{{width:100%;border-collapse:collapse;text-align:left}}th,td{{padding:10px;border-bottom:1px solid #cad8dd}}
 th{{background:#173a50;color:white}}code{{overflow-wrap:anywhere;white-space:pre-wrap}}
-p{{color:#445b69}}tr{{break-inside:avoid}}
+p,small{{color:#445b69}}small{{display:block}}tr{{break-inside:avoid}}
+td:first-child{{font-weight:600}}small{{font-weight:400}}
+th:nth-last-child(-n+2),td:nth-last-child(-n+2){{text-align:right;font-variant-numeric:tabular-nums}}
+@media(max-width:620px){{th,td{{padding:6px}}body{{font-size:14px}}}}
 </style><body><header>BACKUPGUARD &nbsp; / &nbsp; SHA-256</header><h1>{title}</h1>
 <section>{cards}</section><article><table><thead><tr><th>Status</th><th>Relative path</th>
 <th>Expected bytes</th><th>Observed bytes</th></tr></thead><tbody>{details}</tbody></table></article>
@@ -221,9 +237,11 @@ def run(args):
 
     roots = []
     if args.command == "compare":
-        roots.append(folder(args.first))
-    if args.command != "diff":
+        roots = comparison_folders(args.first, args.second)
+    elif args.command == "verify":
         roots.append(folder(args.second))
+    elif args.first.samefile(args.second):
+        raise ValueError("Choose two different manifests.")
     reports = [output_path(p, roots) if p else None for p in (args.json, args.html)]
     if reports[0] and reports[0] == reports[1]:
         raise ValueError("Choose different JSON and HTML output paths")

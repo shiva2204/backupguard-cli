@@ -86,6 +86,35 @@ class GuardTests(unittest.TestCase):
         self.assertEqual(a, self.cli("diff", self.manifest, second, code=1))
         self.assertEqual(self.data.read_bytes(), b"abc")
 
+    def test_same_folder_rejected_before_reading(self):
+        alias = self.source / "test folder" / ".."
+        with patch.object(bg, "scan") as scan:
+            for other in (self.source, alias):
+                self.cli("compare", self.source, other, "--json", self.manifest, code=2)
+            scan.assert_not_called()
+        self.assertFalse(self.manifest.exists())
+
+    def test_nested_folders_rejected_both_ways(self):
+        outer = self.base / "outer"
+        inner = outer / "inner"
+        inner.mkdir(parents=True)
+        for a, b in ((outer, inner), (inner, outer)):
+            self.cli("compare", a, b, "--html", self.manifest, code=2)
+        self.assertFalse(self.manifest.exists())
+
+    def test_same_manifest_rejected(self):
+        self.snapshot()
+        self.cli("diff", self.manifest, self.manifest, code=2)
+        self.cli("verify", self.manifest, self.copy)
+
+    def test_same_size_hint_is_specific(self):
+        original = bg.scan(self.source)
+        for payload, count in [(b"abc", 0), (b"def", 1), (b"longer", 0)]:
+            with self.subTest(payload=payload):
+                (self.copy / "orders.csv").write_bytes(payload)
+                report = bg.html_report(bg.compare(original, bg.scan(self.copy)))
+                self.assertEqual(report.count("Same size, different SHA-256"), count)
+
     def test_empty_folders(self):
         a, b = self.base / "a", self.base / "b"
         a.mkdir()

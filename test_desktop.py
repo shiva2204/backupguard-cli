@@ -60,6 +60,14 @@ class DesktopTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.run_mode("compare", self.a, path)
 
+    def test_reversed_nesting_and_same_manifest(self):
+        with self.assertRaisesRegex(ValueError, "separate folders"):
+            self.run_mode("compare", self.work, self.a)
+        ref = self.work / "ref.json"
+        self.run_mode("snapshot", self.a, ref)
+        with self.assertRaisesRegex(ValueError, "different manifests"):
+            self.run_mode("diff", ref, ref)
+
     def test_stop_during_snapshot(self):
         path = self.work / "never.json"
         with self.assertRaises(InterruptedError):

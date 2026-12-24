@@ -45,12 +45,10 @@ def run_check(mode, first, second, stop, notify):
         bg.write_new(target, output)
         return {"saved": len(files)}, [root]
 
-    if a.samefile(b):
-        raise ValueError("Choose two different locations.")
+    if mode == "diff" and a.samefile(b):
+        raise ValueError("Choose two different manifests.")
     if mode == "compare":
-        roots = [bg.folder(a), bg.folder(b)]
-        if any(x in y.parents for x, y in (roots, roots[::-1])):
-            raise ValueError("Choose separate folders. One is inside the other.")
+        roots = bg.comparison_folders(a, b)
         notify("Reading original files")
         before = bg.scan(roots[0], checkpoint)
     else:

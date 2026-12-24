@@ -6,7 +6,17 @@
 
 Check whether a backup matches the files you meant to copy. BackupGuard compares relative paths, byte counts and SHA-256 digests. It flags same-size edits as well as missing and extra files. The Python CLI runs locally using the standard library.
 
+## Spot a change that file size misses
+
+The sample changes the order count in `summary.csv` from **12** to **13**. Both files are 10 bytes long. The HTML report now marks the row **Same size, different SHA-256** so you can see why it failed without opening the JSON.
+
+![Sample comparison showing a changed CSV, a missing schedule and an extra note](report-preview.png)
+
+[Run the sample locally](#command-line-demo) · [Read the changes](CHANGELOG.md)
+
 ## Try BackupGuard
+
+**Desktop downloads below are v0.2.0.** Use the [source demo](#command-line-demo) for the new report and input checks.
 
 **Two-minute desktop test** · [Downloads](https://github.com/shiva2204/backupguard-cli/releases/tag/v0.2.0) · [Feedback form](https://github.com/shiva2204/backupguard-cli/issues/new?template=desktop-feedback.yml) · [Command line](#command-line-demo)
 
@@ -71,7 +81,7 @@ Run commands from the extracted project directory. Replace the example paths wit
 python backupguard.py compare "original" "backup" --html comparison.html
 ```
 
-The first folder is the reference. Reversing the arguments swaps the meaning of added and missing.
+Use two separate folders. Comparing a folder with itself or a folder nested inside it exits with code 2 before scanning. The first folder is the reference. Reversing the arguments swaps the meaning of added and missing.
 
 ### Verify a backup later
 
@@ -89,7 +99,7 @@ python backupguard.py snapshot "backup" observed.json
 python backupguard.py diff baseline.json observed.json
 ```
 
-The diff command reads only the two manifests. It cannot detect changes made to files after those snapshots.
+Choose two different manifest files. The diff command reads only the two manifests. It cannot detect changes made to files after those snapshots.
 
 ## Automation
 
